@@ -13,7 +13,6 @@ import {
   GraduationCap,
   Globe2,
   Mail,
-  MapPin,
   Minus,
   Monitor,
   Phone,
@@ -23,7 +22,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type AppId = "about" | "work" | "stack" | "cv" | "terminal";
 type Locale = "fr" | "en";
@@ -64,12 +63,13 @@ const projects: PortfolioProject[] = [
     stack: ["Next.js", "NestJS"],
     color: "mint",
     status: "live",
+    href: "https://kolyme.com/",
   },
   {
     index: "02",
     name: { fr: "Colever", en: "Colever" },
     client: { fr: "Produit BEEWTON", en: "BEEWTON product" },
-    category: { fr: "TALENTS TECH · BÉNIN", en: "TECH TALENT · BENIN" },
+    category: { fr: "TALENTS TECH · FRANCE", en: "TECH TALENT · FRANCE" },
     description: {
       fr: "Marketplace qui met en relation des indépendants et des entreprises autour de missions IT.",
       en: "A marketplace connecting independent tech professionals with companies seeking IT talent.",
@@ -163,7 +163,7 @@ const experience = [
     period: { fr: "AOÛT 2025 — AOÛT 2026", en: "AUG 2025 — AUG 2026" },
     role: { fr: "Développeur Web Full Stack", en: "Full-Stack Web Developer" },
     company: { fr: "Resolvue", en: "Resolvue" },
-    place: { fr: "Cotonou, Bénin", en: "Cotonou, Benin" },
+    place: { fr: "À distance · Temps plein", en: "Remote · Full-time" },
     detail: {
       fr: "Développement de Kolyme, une plateforme de livraison de colis entre l'Europe et l'Afrique, avec Next.js et NestJS.",
       en: "Built Kolyme, a cross-border parcel delivery platform connecting Europe and Africa, using Next.js and NestJS.",
@@ -183,7 +183,7 @@ const experience = [
     period: { fr: "SEPT. — OCT. 2022", en: "SEP — OCT 2022" },
     role: { fr: "Développeur Web Full Stack", en: "Full-Stack Web Developer" },
     company: { fr: "Star Labs", en: "Star Labs" },
-    place: { fr: "Abomey-Calavi, Bénin", en: "Abomey-Calavi, Benin" },
+    place: { fr: "Bénin", en: "Benin" },
     detail: {
       fr: "Développement d'une plateforme pour le Ministère du Tourisme, de la Culture et des Arts du Bénin.",
       en: "Developed a platform for Benin's Ministry of Tourism, Culture and the Arts.",
@@ -376,6 +376,21 @@ function AppWindow({
     { command: string; output: string }[]
   >([]);
   const [command, setCommand] = useState("");
+  const windowRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    document.body.style.overflow = "hidden";
+    windowRef.current?.querySelector<HTMLButtonElement>(".window-controls button")?.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus();
+    };
+  }, []);
 
   function runCommand(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -386,7 +401,7 @@ function AppWindow({
       locale === "fr"
         ? {
             help: "Commandes : help · about · projects · skills · cv · contact · clear",
-            about: "Abdel-Alim Alassane — développeur web full stack basé à Abomey-Calavi, Bénin.",
+            about: "Abdel-Alim Alassane — développeur web full stack disponible pour des collaborations internationales.",
             projects: "Projets : logistique internationale, marketplace IT et plateformes pour des institutions publiques béninoises.",
             skills: "PHP, JavaScript, Laravel, Vue.js, Inertia.js, Angular, NestJS, Next.js, MySQL, PostgreSQL, WordPress.",
             cv: "Licence professionnelle en Génie Logiciel, IFRI, 2023. Expériences chez Resolvue, BEEWTON et Star Labs.",
@@ -394,7 +409,7 @@ function AppWindow({
           }
         : {
             help: "Commands: help · about · projects · skills · cv · contact · clear",
-            about: "Abdel-Alim Alassane — full-stack web developer based in Abomey-Calavi, Benin.",
+            about: "Abdel-Alim Alassane — full-stack web developer available for international collaborations.",
             projects: "Projects: international logistics, an IT talent marketplace and platforms for Beninese public institutions.",
             skills: "PHP, JavaScript, Laravel, Vue.js, Inertia.js, Angular, NestJS, Next.js, MySQL, PostgreSQL and WordPress.",
             cv: "Professional degree in Software Engineering, IFRI, 2023. Experience at Resolvue, BEEWTON and Star Labs.",
@@ -425,6 +440,7 @@ function AppWindow({
       }}
     >
       <section
+        ref={windowRef}
         className={`app-window ${app === "terminal" ? "terminal-window" : ""}`}
         role="dialog"
         aria-modal="true"
@@ -471,7 +487,7 @@ function AppWindow({
                 </p>
                 <div className="detail-pills">
                   <span>
-                    <MapPin size={14} /> {translate(locale, "Abomey-Calavi, Bénin", "Abomey-Calavi, Benin")}
+                    <Globe2 size={14} /> {translate(locale, "Collaboration internationale", "International collaboration")}
                   </span>
                   <span>
                     <GraduationCap size={14} /> {translate(locale, "Licence professionnelle", "Professional degree")}
@@ -550,14 +566,14 @@ function AppWindow({
               {history.map((item, index) => (
                 <div className="terminal-entry" key={`${item.command}-${index}`}>
                   <p>
-                    <span>alim@calavi</span>:~$ {item.command}
+                    <span>alim@world</span>:~$ {item.command}
                   </p>
                   <p className="terminal-output">{item.output}</p>
                 </div>
               ))}
               <form className="terminal-form" onSubmit={runCommand}>
                 <label htmlFor="terminal-command">
-                  <span>alim@calavi</span>:~$
+                  <span>alim@world</span>:~$
                 </label>
                 <input
                   id="terminal-command"
@@ -656,7 +672,7 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
       locale === "fr"
         ? {
             help: "Commandes : about · projects · skills · cv · contact · clear",
-            whoami: "Abdel-Alim Alassane — développeur full stack basé à Abomey-Calavi, Bénin.",
+            whoami: "Abdel-Alim Alassane — développeur full stack disponible pour des collaborations internationales.",
             about: "Ouverture du module identité…",
             projects: "5 projets chargés. Ouverture de la galerie…",
             skills: "Boîte à outils chargée. Ouverture des technologies…",
@@ -666,7 +682,7 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
           }
         : {
             help: "Commands: about · projects · skills · cv · contact · clear",
-            whoami: "Abdel-Alim Alassane — full-stack developer based in Abomey-Calavi, Benin.",
+            whoami: "Abdel-Alim Alassane — full-stack developer available for international collaborations.",
             about: "Opening profile module…",
             projects: "5 projects loaded. Opening project gallery…",
             skills: "Toolbox loaded. Opening technologies…",
@@ -707,7 +723,7 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
         <div className="system-center">
           <span className="system-indicator"><i /> {translate(locale, "SYSTÈME OPÉRATIONNEL", "SYSTEM ONLINE")}</span>
           <span className="system-divider">/</span>
-          <span>ABOMEY-CALAVI, BJ</span>
+          <span>{translate(locale, "COLLABORATION INTERNATIONALE", "INTERNATIONAL COLLABORATION")}</span>
         </div>
         <div className="system-actions">
           <div className="language-toggle" role="group" aria-label={translate(locale, "Choisir la langue", "Choose language")}>
@@ -722,34 +738,34 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
         </div>
       </header>
 
-      <div className="desktop">
-        <aside className="side-rail" aria-label={translate(locale, "Applications", "Applications")}>
-          <div className="rail-top">
-            <button className="rail-button rail-active" onClick={() => setActiveApp(null)} aria-label={translate(locale, "Accueil", "Home")}>
-              <Monitor size={18} />
-            </button>
-            <span className="rail-separator" />
-            <button className="rail-button" onClick={() => openApp("about")} aria-label={translate(locale, "À propos", "About")}>
-              <UserRound size={18} />
-            </button>
-            <button className="rail-button" onClick={() => openApp("work")} aria-label={translate(locale, "Projets", "Projects")}>
-              <FolderKanban size={18} />
-            </button>
-            <button className="rail-button" onClick={() => openApp("stack")} aria-label={translate(locale, "Technologies", "Technologies")}>
-              <Code2 size={18} />
-            </button>
-            <button className="rail-button" onClick={() => openApp("cv")} aria-label={translate(locale, "Parcours", "Experience")}>
-              <BriefcaseBusiness size={18} />
-            </button>
-          </div>
-          <div className="rail-bottom">
-            <button className="rail-button terminal-rail" onClick={() => openApp("terminal")} aria-label={translate(locale, "Ouvrir le terminal", "Open terminal")}>
-              <Terminal size={18} />
-            </button>
-            <div className="rail-avatar">AA</div>
-          </div>
-        </aside>
+      <aside className="side-rail" aria-label={translate(locale, "Applications", "Applications")}>
+        <div className="rail-top">
+          <button className="rail-button rail-active" onClick={() => setActiveApp(null)} aria-label={translate(locale, "Accueil", "Home")}>
+            <Monitor size={18} />
+          </button>
+          <span className="rail-separator" />
+          <button className="rail-button" onClick={() => openApp("about")} aria-label={translate(locale, "À propos", "About")}>
+            <UserRound size={18} />
+          </button>
+          <button className="rail-button" onClick={() => openApp("work")} aria-label={translate(locale, "Projets", "Projects")}>
+            <FolderKanban size={18} />
+          </button>
+          <button className="rail-button" onClick={() => openApp("stack")} aria-label={translate(locale, "Technologies", "Technologies")}>
+            <Code2 size={18} />
+          </button>
+          <button className="rail-button" onClick={() => openApp("cv")} aria-label={translate(locale, "Parcours", "Experience")}>
+            <BriefcaseBusiness size={18} />
+          </button>
+        </div>
+        <div className="rail-bottom">
+          <button className="rail-button terminal-rail" onClick={() => openApp("terminal")} aria-label={translate(locale, "Ouvrir le terminal", "Open terminal")}>
+            <Terminal size={18} />
+          </button>
+          <div className="rail-avatar">AA</div>
+        </div>
+      </aside>
 
+      <div className="desktop">
         <div className="workspace">
           <section className="hero-panel">
             <div className="hero-copy">
@@ -757,7 +773,7 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
                 <Sparkles size={14} />
                 <span>{translate(locale, "PROJETS À PORTÉE INTERNATIONALE · IMPACT LOCAL", "INTERNATIONAL PROJECTS · LOCAL IMPACT")}</span>
               </div>
-              <p className="hero-overline">{translate(locale, "DÉVELOPPEUR WEB FULL STACK", "FULL-STACK WEB DEVELOPER")} <span>·</span> {translate(locale, "BÉNIN", "BENIN")}</p>
+              <p className="hero-overline">{translate(locale, "DÉVELOPPEUR WEB FULL STACK", "FULL-STACK WEB DEVELOPER")} <span>·</span> {translate(locale, "COLLABORATION INTERNATIONALE", "INTERNATIONAL COLLABORATION")}</p>
               <h1>
                 {translate(locale, "Des plateformes", "Digital products")}
                 <br />
@@ -767,7 +783,7 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
               </h1>
               <p className="hero-description">
                 {translate(locale, "Je suis ", "I'm ")}<strong>Abdel-Alim Alassane</strong>
-                {translate(locale, ", développeur full stack basé au Bénin. De la logistique internationale aux services publics, je transforme des besoins métier en plateformes numériques concrètes.", ", a Benin-based full-stack developer. From cross-border logistics to public services, I turn business needs into practical digital platforms.")}
+                {translate(locale, ", développeur full stack. De la logistique internationale aux services publics, je transforme des besoins métier en plateformes numériques concrètes.", ", a full-stack developer. From cross-border logistics to public services, I turn business needs into practical digital platforms.")}
               </p>
               <div className="hero-actions">
                 <button className="primary-action" onClick={() => openApp("work")}>
@@ -778,7 +794,7 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
                 </button>
               </div>
               <div className="hero-metadata">
-                <span><MapPin size={14} /> ABOMEY-CALAVI, {translate(locale, "BÉNIN", "BENIN")}</span>
+                <span><Globe2 size={14} /> {translate(locale, "DISPONIBLE À DISTANCE", "REMOTE AVAILABLE")}</span>
                 <span className="metadata-divider" />
                 <span>{translate(locale, "03 INSTITUTIONS PUBLIQUES", "03 PUBLIC INSTITUTIONS")}</span>
               </div>
@@ -802,8 +818,8 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
                 />
                 <div className="portrait-overlay" />
                 <div className="portrait-coordinates">
-                  <span>06°26&apos;N</span>
-                  <span>02°21&apos;E</span>
+                  <span>REMOTE</span>
+                  <span>WORLDWIDE</span>
                 </div>
                 <div className="portrait-corner corner-tl" />
                 <div className="portrait-corner corner-br" />
@@ -814,11 +830,50 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
               </div>
               <div className="float-card float-card-location">
                 <span className="location-pulse" />
-                <span><b>{translate(locale, "BASÉ AU BÉNIN", "BASED IN BENIN")}</b><small>{translate(locale, "CONNECTÉ AU MONDE", "WORKING WORLDWIDE")}</small></span>
+                <span><b>{translate(locale, "DISPONIBLE À DISTANCE", "REMOTE AVAILABLE")}</b><small>{translate(locale, "CONNECTÉ AU MONDE", "WORKING WORLDWIDE")}</small></span>
               </div>
               <span className="portrait-stamp">{translate(locale, "CRÉER", "BUILD")}<br />·<br />{translate(locale, "CONNECTER", "CONNECT")}</span>
             </div>
             <div className="hero-count">01 <span>/ 05</span></div>
+          </section>
+
+          <section className="featured-section" data-reveal>
+            <div className="section-heading">
+              <div>
+                <div className="section-kicker"><span>02</span><span>{translate(locale, "PROJETS À FORT IMPACT", "HIGH-IMPACT PROJECTS")}</span></div>
+                <h2>{translate(locale, "De l'international", "From international")}<br /><span>{translate(locale, "au service public.", "to public service.")}</span></h2>
+              </div>
+            </div>
+            <ProjectGrid locale={locale} />
+          </section>
+
+          <section className="quick-launch" aria-label={translate(locale, "Accès rapide", "Quick access")}>
+            <div className="section-kicker">
+              <span>03</span>
+              <span>{translate(locale, "EXPLORER MON ESPACE", "EXPLORE MY WORKSPACE")}</span>
+            </div>
+            <div className="launch-grid">
+              <button className="launch-card" onClick={() => openApp("about")}>
+                <span className="launch-icon launch-icon-mint"><UserRound size={19} /></span>
+                <span className="launch-copy"><b>{translate(locale, "À propos", "About")}</b><small>{translate(locale, "Qui je suis", "Who I am")}</small></span>
+                <ArrowUpRight className="launch-arrow" size={15} />
+              </button>
+              <button className="launch-card" onClick={() => openApp("work")}>
+                <span className="launch-icon launch-icon-blue"><FolderKanban size={19} /></span>
+                <span className="launch-copy"><b>{translate(locale, "Projets", "Projects")}</b><small>{translate(locale, "Ce que je construis", "What I build")}</small></span>
+                <ArrowUpRight className="launch-arrow" size={15} />
+              </button>
+              <button className="launch-card" onClick={() => openApp("stack")}>
+                <span className="launch-icon launch-icon-violet"><Command size={19} /></span>
+                <span className="launch-copy"><b>{translate(locale, "Technologies", "Technologies")}</b><small>{translate(locale, "Mes outils de travail", "Tools I work with")}</small></span>
+                <ArrowUpRight className="launch-arrow" size={15} />
+              </button>
+              <button className="launch-card" onClick={() => openApp("cv")}>
+                <span className="launch-icon launch-icon-orange"><FileText size={19} /></span>
+                <span className="launch-copy"><b>{translate(locale, "Mon parcours", "My background")}</b><small>{translate(locale, "Expériences & formation", "Experience & education")}</small></span>
+                <ArrowUpRight className="launch-arrow" size={15} />
+              </button>
+            </div>
           </section>
 
           <section className="client-proof" data-reveal>
@@ -836,7 +891,7 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
           <section className="shell-showcase" data-reveal>
             <div className="shell-intro">
               <div className="section-kicker">
-                <span>01</span>
+                <span>04</span>
                 <span>ALIM SHELL / {translate(locale, "INTERFACE PERSONNELLE", "PERSONAL INTERFACE")}</span>
               </div>
               <h2>
@@ -866,7 +921,7 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
             <div className="showcase-terminal">
               <div className="showcase-terminal-head">
                 <div className="terminal-dots"><i /><i /><i /></div>
-                <span><Terminal size={14} /> CALAVI.SHELL</span>
+                <span><Terminal size={14} /> ALIM.SHELL</span>
                 <span className="terminal-head-status"><i /> LIVE</span>
               </div>
               <div className="showcase-terminal-body">
@@ -874,7 +929,7 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
                   <div className="terminal-avatar">AA</div>
                   <div>
                     <p className="terminal-name">ABDEL-ALIM ALASSANE</p>
-                    <p className="terminal-system">{translate(locale, "DÉVELOPPEUR FULL STACK · BÉNIN", "FULL-STACK DEVELOPER · BENIN")}</p>
+                    <p className="terminal-system">{translate(locale, "DÉVELOPPEUR FULL STACK · INTERNATIONAL", "FULL-STACK DEVELOPER · INTERNATIONAL")}</p>
                   </div>
                 </div>
                 <div className="shell-greeting">
@@ -888,7 +943,7 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
                 <div className="shell-history" aria-live="polite">
                   {shellHistory.map((entry, index) => (
                     <div className="shell-history-entry" key={`${entry.command}-${index}`}>
-                      <p><span>alim@calavi</span>:~$ {entry.command}</p>
+                      <p><span>alim@world</span>:~$ {entry.command}</p>
                       <p className="shell-output">{entry.output}</p>
                     </div>
                   ))}
@@ -901,7 +956,7 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
                   }}
                 >
                   <label htmlFor="showcase-shell-input">
-                    <span>alim@calavi</span>:~$
+                    <span>alim@world</span>:~$
                   </label>
                   <input
                     id="showcase-shell-input"
@@ -918,52 +973,10 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
               </div>
               <div className="terminal-bottom-bar">
                 <span>UTF-8</span>
-                <span>{translate(locale, "NŒUD BÉNIN", "BENIN NODE")} <i /></span>
+                <span>{translate(locale, "NŒUD INTERNATIONAL", "INTERNATIONAL NODE")} <i /></span>
                 <span>{translate(locale, "INTERACTIF", "INTERACTIVE")}</span>
               </div>
             </div>
-          </section>
-
-          <section className="quick-launch" aria-label={translate(locale, "Accès rapide", "Quick access")}>
-            <div className="section-kicker">
-              <span>02</span>
-              <span>{translate(locale, "EXPLORER MON ESPACE", "EXPLORE MY WORKSPACE")}</span>
-            </div>
-            <div className="launch-grid">
-              <button className="launch-card" onClick={() => openApp("about")}>
-                <span className="launch-icon launch-icon-mint"><UserRound size={19} /></span>
-                <span className="launch-copy"><b>{translate(locale, "À propos", "About")}</b><small>{translate(locale, "Qui je suis", "Who I am")}</small></span>
-                <ArrowUpRight className="launch-arrow" size={15} />
-              </button>
-              <button className="launch-card" onClick={() => openApp("work")}>
-                <span className="launch-icon launch-icon-blue"><FolderKanban size={19} /></span>
-                <span className="launch-copy"><b>{translate(locale, "Projets", "Projects")}</b><small>{translate(locale, "Ce que je construis", "What I build")}</small></span>
-                <ArrowUpRight className="launch-arrow" size={15} />
-              </button>
-              <button className="launch-card" onClick={() => openApp("stack")}>
-                <span className="launch-icon launch-icon-violet"><Command size={19} /></span>
-                <span className="launch-copy"><b>{translate(locale, "Technologies", "Technologies")}</b><small>{translate(locale, "Mes outils de travail", "Tools I work with")}</small></span>
-                <ArrowUpRight className="launch-arrow" size={15} />
-              </button>
-              <button className="launch-card" onClick={() => openApp("cv")}>
-                <span className="launch-icon launch-icon-orange"><FileText size={19} /></span>
-                <span className="launch-copy"><b>{translate(locale, "Mon parcours", "My background")}</b><small>{translate(locale, "Expériences & formation", "Experience & education")}</small></span>
-                <ArrowUpRight className="launch-arrow" size={15} />
-              </button>
-            </div>
-          </section>
-
-          <section className="featured-section" data-reveal>
-            <div className="section-heading">
-              <div>
-                <div className="section-kicker"><span>04</span><span>{translate(locale, "PROJETS À FORT IMPACT", "HIGH-IMPACT PROJECTS")}</span></div>
-                <h2>{translate(locale, "De l'international", "From international")}<br /><span>{translate(locale, "au service public.", "to public service.")}</span></h2>
-              </div>
-              <button className="all-projects-link" onClick={() => openApp("work")}>
-                {translate(locale, "Tous les projets", "Explore all projects")} <ArrowUpRight size={16} />
-              </button>
-            </div>
-            <ProjectGrid locale={locale} />
           </section>
 
           <section className="bottom-panel" data-reveal>
@@ -985,7 +998,7 @@ export default function Home({ initialLocale }: { initialLocale: Locale }) {
 
           <footer className="site-footer">
             <span>© 2026 ABDEL-ALIM ALASSANE</span>
-            <span>{translate(locale, "CONÇU DEPUIS LE BÉNIN", "BUILT FROM BENIN")} <span className="footer-star">✳</span> {translate(locale, "POUR LE MONDE", "FOR THE WORLD")}</span>
+            <span>{translate(locale, "CONÇU POUR LE MONDE", "BUILT FOR THE WORLD")} <span className="footer-star">✳</span> {translate(locale, "PARTOUT", "EVERYWHERE")}</span>
             <a href="mailto:alim.alassane1@gmail.com">{translate(locale, "PARLONS-EN", "LET'S TALK")} <ArrowUpRight size={13} /></a>
           </footer>
         </div>

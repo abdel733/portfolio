@@ -12,8 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
         : "Abdel-Alim Alassane — Full-Stack Developer",
     description:
       locale === "fr"
-        ? "Développeur full stack basé au Bénin, créant des produits numériques pour des clients au Bénin et à l'international."
-        : "Benin-based full-stack developer building digital products for clients in Benin and around the world.",
+        ? "Développeur full stack créant des produits numériques pour des clients au Bénin et à l'international."
+        : "Full-stack developer building digital products for clients in Benin and around the world.",
   };
 }
 
